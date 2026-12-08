@@ -45,6 +45,7 @@ h1{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0}
 @media(max-width:480px){.grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
 label{display:block;font-size:14px;color:var(--mute)}
 label b{color:var(--ink);font-weight:700}
+label[hidden]{display:none}
 input{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
 input[type=date]{text-align:left}
 select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
@@ -71,8 +72,10 @@ select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;min-h
       <label><b>Uber N</b><input id="uber_n" inputmode="decimal"></label>
       <label><b data-t="ftp">饭团 P</b><input id="ft_p" inputmode="decimal" placeholder="0.00"></label>
       <label><b data-t="ftn">饭团 N</b><input id="ft_n" inputmode="decimal"></label>
-      <label><b class="p3">Snappy</b><b> P</b><input id="snp_p" inputmode="decimal" placeholder="0.00"></label>
-      <label><b class="p3">Snappy</b><b> N</b><input id="snp_n" inputmode="decimal"></label>
+      <label><b>Snappy P</b><input id="snp_p" inputmode="decimal" placeholder="0.00"></label>
+      <label><b>Snappy N</b><input id="snp_n" inputmode="decimal"></label>
+      <label class="dtonly"><b>Panda P</b><input id="pd_p" inputmode="decimal" placeholder="0.00"></label>
+      <label class="dtonly"><b>Panda N</b><input id="pd_n" inputmode="decimal"></label>
     </div>
     <div class="outs"><div><span data-t="dtotP">外卖 Total P</span><b id="o_dp">—</b></div><div><span data-t="dtotN">外卖 Total N</span><b id="o_dn">—</b></div></div>
   </div>
@@ -176,10 +179,10 @@ const T={
   cashBad:d=>`Cash is off by ${d}, over $5. Please recount`,cashOk:d=>`Cash difference ${d}, added to cash tips`,need:"Still empty: ",lang:"中文",
   saved:"Picture saved.",noDl:"Downloads aren't available here. Long-press the picture below to save it, or take a screenshot.",shotHint:"The picture is below; a screenshot works too.",fail:"The save didn't go through. Please screenshot the picture below."}
 };
-const IDS=["date","store","pos_total","uber_p","uber_n","ft_p","ft_n","snp_p","snp_n","m1_total","m1_tips","m2_total","m2_tips",...Array.from({length:15},(_,i)=>"exp"+(i+1)),"tipbox","counted"];
+const IDS=["date","store","pos_total","uber_p","uber_n","ft_p","ft_n","snp_p","snp_n","pd_p","pd_n","m1_total","m1_tips","m2_total","m2_tips",...Array.from({length:15},(_,i)=>"exp"+(i+1)),"tipbox","counted"];
 const $=id=>document.getElementById(id);
-const STORES={dt:{code:"mabu_downtown",p3:"Panda"},hwy7:{code:"mabu_hwy7",p3:"Snappy"},miss:{code:"mabu_miss",p3:"Snappy"}};
-const ST=()=>STORES[$("store").value]||STORES.hwy7,SN=()=>ST().code,P3=()=>ST().p3;
+const STORES={dt:{code:"mabu_downtown",panda:true},hwy7:{code:"mabu_hwy7"},miss:{code:"mabu_miss"}};
+const ST=()=>STORES[$("store").value]||STORES.hwy7,SN=()=>ST().code,PD=()=>!!ST().panda;
 let L="zh";try{L=localStorage.getItem("mh7_lang")||"zh"}catch(e){}
 const num=id=>{const v=$(id).value.replace(/[,\s$]/g,"");if(v==="")return null;const n=parseFloat(v);return isFinite(n)?n:null};
 const r2=n=>Math.round(n*100)/100;
@@ -191,9 +194,9 @@ function dateLabel(){const v=$("date").value;if(!v)return"—";const[y,m,d]=v.sp
 
 function calc(){
  const t=T[L],c={};
- const P={u:num("uber_p"),f:num("ft_p"),s:num("snp_p")},N={u:num("uber_n"),f:num("ft_n"),s:num("snp_n")};
+ const pd=PD(),P={u:num("uber_p"),f:num("ft_p"),s:num("snp_p"),p:pd?num("pd_p"):null},N={u:num("uber_n"),f:num("ft_n"),s:num("snp_n"),p:pd?num("pd_n"):null};
  c.P=P;c.N=N;
- c.pSum=z(P.u)+z(P.f)+z(P.s);
+ c.pSum=z(P.u)+z(P.f)+z(P.s)+z(P.p);
  const tot=num("pos_total");
  c.store=tot==null?null:tot-c.pSum;
  const m1=num("m1_total"),m2=num("m2_total"),t1=num("m1_tips"),t2=num("m2_tips");
@@ -209,9 +212,9 @@ function calc(){
  c.alltip=c.ctips+z(c.cashtip);
  c.net=(c.store==null||c.cbase==null)?null:c.store-z(c.exp)-c.cbase+z(c.cashtip);
  c.gross=c.store==null?null:c.store+c.pSum;
- const nOk=["u","f","s"].every(k=>P[k]==null||P[k]===0||N[k]!=null);
- const anyN=N.u!=null||N.f!=null||N.s!=null;
- c.nSum=(nOk&&anyN)?z(N.u)+z(N.f)+z(N.s):null;
+ const nOk=["u","f","s","p"].every(k=>P[k]==null||P[k]===0||N[k]!=null);
+ const anyN=N.u!=null||N.f!=null||N.s!=null||N.p!=null;
+ c.nSum=(nOk&&anyN)?z(N.u)+z(N.f)+z(N.s)+z(N.p):null;
  c.real=(c.store==null||c.nSum==null)?null:c.store+c.nSum;
  // flags
  c.flags=[];
@@ -224,9 +227,9 @@ const cell=s=>s===""?'<td class="e"></td>':`<td>${s}</td>`;
 const row=(k,v,cl)=>`<tr${cl?` class="${cl}"`:""}><th>${k}</th>${cell(typeof v==="string"?v:f(v))}</tr>`;
 function render(){
  const t=T[L],c=calc();
- $("hdDate").textContent=dateLabel();$("hdName").textContent=SN();document.querySelectorAll(".p3").forEach(e=>e.textContent=P3());
+ $("hdDate").textContent=dateLabel();$("hdName").textContent=SN();document.querySelectorAll(".dtonly").forEach(e=>e.hidden=!PD());
  $("tl").innerHTML=row(t.store,c.store)+row(t.cexp,c.exp)+row(t.cbase,c.cbase)+row(t.ctips,c.ctips||null)+row(t.cashtip,c.cashtip)+row(t.alltip,c.alltip||null)+row(t.net,c.net,"hi");
- $("td").innerHTML=[["Uber","u"],[t.ft,"f"],[P3(),"s"]].map(([n,k])=>`<tr><th>${n}</th>${cell(f(c.P[k]))}${cell(f(c.N[k]))}</tr>`).join("")+`<tr class="sum"><th>${t.sum}</th>${cell(f(c.pSum||null))}${cell(f(c.nSum))}</tr>`;
+ $("td").innerHTML=[["Uber","u"],[t.ft,"f"],["Snappy","s"],...(PD()?[["Panda","p"]]:[])].map(([n,k])=>`<tr><th>${n}</th>${cell(f(c.P[k]))}${cell(f(c.N[k]))}</tr>`).join("")+`<tr class="sum"><th>${t.sum}</th>${cell(f(c.pSum||null))}${cell(f(c.nSum))}</tr>`;
  $("tr").innerHTML=row(t.xin,c.xin)+row(t.shi,c.shi)+row(t.diff,c.diff==null?"":sg(c.diff));
  $("tt").innerHTML=row(t.gross,c.gross,"big")+row(t.real,c.real,"big");
  const o=(id,v)=>$(id).textContent=v==null||v===""?"—":v;
@@ -255,8 +258,8 @@ function draw(c){
  left.forEach(([k,v],i)=>{const y=110+i*100;box(40,y,290,100,HD);box(330,y,430,100);tx(k,60,y+50,30,1);tx(f(v),735,y+50,30,k===t.net,RED,"right")});
  const dh=[t.plat,"P","N"],dc=[760,1070,1265,1460];
  dh.forEach((h,i)=>{box(dc[i],110,dc[i+1]-dc[i],60,HD);tx(h,(dc[i]+dc[i+1])/2,140,30,1,BLK,"center")});
- const dr=[["Uber",c.P.u,c.N.u],[t.ft,c.P.f,c.N.f],[P3(),c.P.s,c.N.s],[t.sum,c.pSum||null,c.nSum]];
- dr.forEach((r,j)=>{const y=170+j*60;r.forEach((v,i)=>{box(dc[i],y,dc[i+1]-dc[i],60,i?null:HD);if(i)tx(f(v),dc[i+1]-20,y+30,30,j===3,RED,"right");else tx(v,dc[i]+20,y+30,30,1)})});
+ const dr=[["Uber",c.P.u,c.N.u],[t.ft,c.P.f,c.N.f],["Snappy",c.P.s,c.N.s],...(PD()?[["Panda",c.P.p,c.N.p]]:[]),[t.sum,c.pSum||null,c.nSum]];const RH=240/dr.length,last=dr.length-1;
+ dr.forEach((r,j)=>{const y=170+j*RH;r.forEach((v,i)=>{box(dc[i],y,dc[i+1]-dc[i],RH,i?null:HD);if(i)tx(f(v),dc[i+1]-20,y+RH/2,RH<60?28:30,j===last,RED,"right");else tx(v,dc[i]+20,y+RH/2,RH<60?28:30,1)})});
  const rr=[[t.xin,f(c.xin)],[t.shi,f(c.shi)],[t.diff,c.diff==null?"":sg(c.diff)],[t.gross,f(c.gross)],[t.real,f(c.real)]];
  rr.forEach(([k,v],i)=>{const y=410+i*80;box(760,y,310,80,HD);box(1070,y,390,80);tx(k,780,y+40,28,1);tx(v,1435,y+40,30,i>2,RED,"right")});
  const fl=["Net Cash = "+t.store+" − "+t.cexp+" − "+t.cbase+" + "+t.cashtip,t.cashtip+" = "+t.tipbox+" + "+t.diff,t.gross+" = "+t.store+" + P； "+t.real+" = "+t.store+" + N"];
