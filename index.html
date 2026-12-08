@@ -72,10 +72,10 @@ select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;min-h
       <label><b>Uber N</b><input id="uber_n" inputmode="decimal"></label>
       <label><b data-t="ftp">饭团 P</b><input id="ft_p" inputmode="decimal" placeholder="0.00"></label>
       <label><b data-t="ftn">饭团 N</b><input id="ft_n" inputmode="decimal"></label>
-      <label><b><span class="snpL">Snappy</span> P</b><input id="snp_p" inputmode="decimal" placeholder="0.00"></label>
-      <label class="ndt"><b>Snappy N</b><input id="snp_n" inputmode="decimal"></label>
       <label class="dtonly"><b>Panda P</b><input id="pd_p" inputmode="decimal" placeholder="0.00"></label>
       <label class="dtonly"><b>Panda N</b><input id="pd_n" inputmode="decimal"></label>
+      <label id="snpBox"><b><span class="snpL">Snappy</span> P</b><input id="snp_p" inputmode="decimal" placeholder="0.00"></label>
+      <label class="ndt"><b>Snappy N</b><input id="snp_n" inputmode="decimal"></label>
     </div>
     <p class="hint dtonly" data-t="hsnp" style="margin:10px 0 0">Downtown 的 Snappy = POS 的 Online Card：算进店营业额和卡 Base，不算外卖</p>
     <div class="outs"><div><span data-t="dtotP">外卖 Total P</span><b id="o_dp">—</b></div><div><span data-t="dtotN">外卖 Total N</span><b id="o_dn">—</b></div></div>
@@ -248,7 +248,7 @@ const cell=s=>s===""?'<td class="e"></td>':`<td>${s}</td>`;
 const row=(k,v,cl)=>`<tr${cl?` class="${cl}"`:""}><th>${k}</th>${cell(typeof v==="string"?v:f(v))}</tr>`;
 function render(){
  const t=T[L],c=calc();
- $("hdDate").textContent=dateLabel();$("hdName").textContent=SN();document.querySelectorAll(".dtonly").forEach(e=>e.hidden=!DT());document.querySelectorAll(".ndt").forEach(e=>e.hidden=DT());document.querySelectorAll(".snpL").forEach(e=>e.textContent=SNP());
+ $("hdDate").textContent=dateLabel();$("hdName").textContent=SN();document.querySelectorAll(".dtonly").forEach(e=>e.hidden=!DT());document.querySelectorAll(".ndt").forEach(e=>e.hidden=DT());document.querySelectorAll(".snpL").forEach(e=>e.textContent=SNP());$("snpBox").style.gridColumn=DT()?"1 / -1":"";
  $("tl").innerHTML=row(t.store,c.store)+row(t.cexp,c.exp)+row(t.cbase,c.cbase)+row(t.ctips,c.ctips||null)+row(t.cashtip,c.cashtip)+row(t.alltip,c.alltip||null)+row(t.net,c.net,"hi");
  $("td").innerHTML=[["Uber","u"],[t.ft,"f"],...(PD()?[["Panda","p"]]:[]),[c.dt?"Snappy *":"Snappy","s"]].map(([n,k])=>`<tr><th>${n}</th>${cell(f(c.P[k]))}${cell(c.dt&&k==="s"?"":f(c.N[k]))}</tr>`).join("")+`<tr class="sum"><th>${t.sum}</th>${cell(f(c.pSum||null))}${cell(f(c.nSum))}</tr>`;
  $("tr").innerHTML=row(t.xin,c.xin)+row(t.shi,c.shi)+row(t.diff,c.diff==null?"":sg(c.diff));
