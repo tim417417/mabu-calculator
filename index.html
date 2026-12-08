@@ -76,9 +76,9 @@ select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;min-h
       <label class="dtonly"><b>Panda N</b><input id="pd_n" inputmode="decimal"></label>
       <label id="snpBox"><b><span class="snpL">Snappy</span> P</b><input id="snp_p" inputmode="decimal" placeholder="0.00"></label>
       <label class="ndt"><b>Snappy N</b><input id="snp_n" inputmode="decimal"></label>
-      <label class="dtonly" style="grid-column:1 / -1"><b>Snaplii（Online Card） P</b><input id="sl_p" inputmode="decimal" placeholder="0.00"></label>
+      <label class="dtonly"><b>Snaplii P</b><input id="sl_p" inputmode="decimal" placeholder="0.00"></label>
     </div>
-    <p class="hint dtonly" data-t="hsnp" style="margin:10px 0 0">Downtown 的 Snappy 和 Snaplii = Online Card：算进店营业额和卡 Base，不算外卖</p>
+    <p class="hint dtonly" data-t="hsnp" style="margin:10px 0 0">Downtown 的 Snappy 和 Snaplii：算进店营业额和卡 Base，不算外卖</p>
     <div class="outs"><div><span data-t="dtotP">外卖 Total P</span><b id="o_dp">—</b></div><div><span data-t="dtotN">外卖 Total N</span><b id="o_dn">—</b></div></div>
   </div>
   <div class="card auto">
@@ -164,7 +164,7 @@ select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;min-h
     <table><tbody id="tl"></tbody></table>
     <div class="cap" data-t="plat">外卖平台</div>
     <table class="dt"><colgroup><col class="c1"><col><col></colgroup><thead><tr><th></th><th>P</th><th>N</th></tr></thead><tbody id="td"></tbody></table>
-    <div class="cap dtonly" data-t="snote" style="font-weight:400;border-top:1px solid var(--line)">* Snappy、Snaplii = Online Card，已算进店营业额和卡 Base</div>
+    <div class="cap dtonly" data-t="snote" style="font-weight:400;border-top:1px solid var(--line)">* Snappy、Snaplii 已算进店营业额和卡 Base</div>
     <div class="cap" data-t="capC">现金核对</div>
     <table><tbody id="tr"></tbody></table>
     <div class="cap" data-t="capD">汇总</div>
@@ -180,13 +180,13 @@ select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;min-h
 <script>
 {
 const T={
- zh:{title:"麻布日结计算器",store_l:"店",sub:"按收据和 POS 填数，结果自动算",clear:"清空",s0:"日期",date:"日结日期",s1:"1. 店的总营业额",h1:"POS Daily Close 小票上的 Total Sales",s2:"2. 外卖",h2:"P = POS 上的金额；N = 平台实收，没有可以空着",ftp:"饭团 P",ftn:"饭团 N",dtotP:"外卖 Total P",dtotN:"外卖 Total N",s3:"3. 店营业额（自动）",h3:"= 店的总营业额 − 外卖 Total P",s4:"4. 刷卡机",h4:"总额 = 机器小票的总数（含小费）；没有小费就空着",cc:"POS 的 Credit card（核对用）",s5:"5. 现金支出",h5:"一张单填一格，不用的格子空着",s6:"6. 现金和小费",h6:"信封现金 = 店营业额 − 卡 Base − 现金支出（自动算）",cards:"刷卡机",hsnp:"Downtown 的 Snappy 和 Snaplii = Online Card：算进店营业额和卡 Base，不算外卖",h4d:"Clover「Sales by Employees」小票：Sales 1 = Employee 的 Net Sales，Sales 2 = No Employee 的 Net Sales，Tips = Employee 的 Tips。AlphaPay 小票不用填（已包含在 Clover 里）",d1:"刷卡机 1（Clover Mabu Downtown）",d2:"刷卡机 2（Clover Mabu Generation）",snote:"* Snappy、Snaplii = Online Card，已算进店营业额和卡 Base",m1:"刷卡机 1（Batch Totals）",m2:"刷卡机 2（Summary Report）",tot:"总额 Net",tips:"小费 Tips",exp:"现金支出合计",tipbox:"小费箱现金",counted:"实际现金",plat:"外卖平台",capA:"店内",capC:"现金核对",capD:"汇总",mkimg:"生成图片",
+ zh:{title:"麻布日结计算器",store_l:"店",sub:"按收据和 POS 填数，结果自动算",clear:"清空",s0:"日期",date:"日结日期",s1:"1. 店的总营业额",h1:"POS Daily Close 小票上的 Total Sales",s2:"2. 外卖",h2:"P = POS 上的金额；N = 平台实收，没有可以空着",ftp:"饭团 P",ftn:"饭团 N",dtotP:"外卖 Total P",dtotN:"外卖 Total N",s3:"3. 店营业额（自动）",h3:"= 店的总营业额 − 外卖 Total P",s4:"4. 刷卡机",h4:"总额 = 机器小票的总数（含小费）；没有小费就空着",cc:"POS 的 Credit card（核对用）",s5:"5. 现金支出",h5:"一张单填一格，不用的格子空着",s6:"6. 现金和小费",h6:"信封现金 = 店营业额 − 卡 Base − 现金支出（自动算）",cards:"刷卡机",hsnp:"Downtown 的 Snappy 和 Snaplii：算进店营业额和卡 Base，不算外卖",h4d:"Clover「Sales by Employees」小票：Sales 1 = Employee 的 Net Sales，Sales 2 = No Employee 的 Net Sales，Tips = Employee 的 Tips。AlphaPay 小票不用填（已包含在 Clover 里）",d1:"刷卡机 1（Clover Mabu Downtown）",d2:"刷卡机 2（Clover Mabu Generation）",snote:"* Snappy、Snaplii 已算进店营业额和卡 Base",m1:"刷卡机 1（Batch Totals）",m2:"刷卡机 2（Summary Report）",tot:"总额 Net",tips:"小费 Tips",exp:"现金支出合计",tipbox:"小费箱现金",counted:"实际现金",plat:"外卖平台",capA:"店内",capC:"现金核对",capD:"汇总",mkimg:"生成图片",
   store:"店营业额",cexp:"现金支出",cbase:"卡 Base",ctips:"卡 Tips",cashtip:"现金小费",alltip:"总小费",net:"Net Cash",xin:"信封现金（应有）",shi:"实际现金",diff:"多 / 少",gross:"总营业额",real:"实际营业额",ft:"饭团",sum:"合计",
   wd:["星期日","星期一","星期二","星期三","星期四","星期五","星期六"],
   ccBad:d=>`POS Credit card 和刷卡机差 ${d}，超过 $5，请再核对小票`,ccOk:d=>`POS Credit card 和刷卡机对得上（差 ${d}）`,
   cashBad:d=>`现金差 ${d}，超过 $5，请重点一次`,cashOk:d=>`现金差 ${d}，已计入现金小费`,need:"还没填：",lang:"English",
   saved:"图片已保存。",noDl:"这里不能直接下载，请长按下面的图片保存，或者截屏。",shotHint:"图片在下面，也可以截屏。",fail:"保存没有成功，请截屏下面的图片。"},
- en:{title:"Mabu Daily Close Calculator",store_l:"Store",sub:"Enter receipts and POS figures; results update instantly",clear:"Clear",s0:"Date",date:"Business date",s1:"1. Total store sales",h1:"Total Sales on the POS Daily Close slip",s2:"2. Delivery",h2:"P = amount on POS; N = platform payout, leave blank if unknown",ftp:"Fantuan P",ftn:"Fantuan N",dtotP:"Delivery total P",dtotN:"Delivery total N",s3:"3. In-store sales (auto)",h3:"= Total store sales − delivery total P",s4:"4. Card terminals",h4:"Total = terminal slip total (incl. tips); leave tips blank if none",cc:"POS Credit card (for checking)",s5:"5. Cash spending",h5:"One receipt per box; leave unused boxes empty",s6:"6. Cash and tips",h6:"Envelope cash = in-store sales − card base − cash spending (auto)",cards:"Card terminals",hsnp:"Downtown Snappy and Snaplii = Online Card: counted in in-store sales and card base, not delivery",h4d:"Clover \"Sales by Employees\" slip: Sales 1 = Employee Net Sales, Sales 2 = No Employee Net Sales, Tips = Employee Tips. Skip the AlphaPay slips (already inside Clover)",d1:"Terminal 1 (Clover Mabu Downtown)",d2:"Terminal 2 (Clover Mabu Generation)",snote:"* Snappy, Snaplii = Online Card, already in in-store sales and card base",m1:"Terminal 1 (Batch Totals)",m2:"Terminal 2 (Summary Report)",tot:"Total (Net)",tips:"Tips",exp:"Cash spending total",tipbox:"Tip jar cash",counted:"Actual cash",plat:"Delivery",capA:"In store",capC:"Cash check",capD:"Totals",mkimg:"Make picture",
+ en:{title:"Mabu Daily Close Calculator",store_l:"Store",sub:"Enter receipts and POS figures; results update instantly",clear:"Clear",s0:"Date",date:"Business date",s1:"1. Total store sales",h1:"Total Sales on the POS Daily Close slip",s2:"2. Delivery",h2:"P = amount on POS; N = platform payout, leave blank if unknown",ftp:"Fantuan P",ftn:"Fantuan N",dtotP:"Delivery total P",dtotN:"Delivery total N",s3:"3. In-store sales (auto)",h3:"= Total store sales − delivery total P",s4:"4. Card terminals",h4:"Total = terminal slip total (incl. tips); leave tips blank if none",cc:"POS Credit card (for checking)",s5:"5. Cash spending",h5:"One receipt per box; leave unused boxes empty",s6:"6. Cash and tips",h6:"Envelope cash = in-store sales − card base − cash spending (auto)",cards:"Card terminals",hsnp:"Downtown Snappy and Snaplii: counted in in-store sales and card base, not delivery",h4d:"Clover \"Sales by Employees\" slip: Sales 1 = Employee Net Sales, Sales 2 = No Employee Net Sales, Tips = Employee Tips. Skip the AlphaPay slips (already inside Clover)",d1:"Terminal 1 (Clover Mabu Downtown)",d2:"Terminal 2 (Clover Mabu Generation)",snote:"* Snappy, Snaplii are already in in-store sales and card base",m1:"Terminal 1 (Batch Totals)",m2:"Terminal 2 (Summary Report)",tot:"Total (Net)",tips:"Tips",exp:"Cash spending total",tipbox:"Tip jar cash",counted:"Actual cash",plat:"Delivery",capA:"In store",capC:"Cash check",capD:"Totals",mkimg:"Make picture",
   store:"In-store sales",cexp:"Cash spending",cbase:"Card base",ctips:"Card tips",cashtip:"Cash tips",alltip:"Total tips",net:"Net Cash",xin:"Envelope cash (expected)",shi:"Actual cash",diff:"Over / short",gross:"Total sales",real:"Actual sales",ft:"Fantuan",sum:"Total",
   wd:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
   ccBad:d=>`POS Credit card and terminals differ by ${d}, over $5. Please recheck the slips`,ccOk:d=>`POS Credit card matches the terminals (difference ${d})`,
@@ -196,7 +196,7 @@ const T={
 const IDS=["date","store","pos_total","uber_p","uber_n","ft_p","ft_n","snp_p","snp_n","pd_p","pd_n","sl_p","m1_total","m1_tips","m2_total","m2_tips","d1_s1","d1_s2","d1_tips","d2_s1","d2_s2","d2_tips",...Array.from({length:15},(_,i)=>"exp"+(i+1)),"tipbox","counted"];
 const $=id=>document.getElementById(id);
 const STORES={dt:{code:"mabu_downtown",panda:true,dt:true},hwy7:{code:"mabu_hwy7"},miss:{code:"mabu_miss"}};
-const ST=()=>STORES[$("store").value]||STORES.hwy7,SN=()=>ST().code,PD=()=>!!ST().panda,DT=()=>!!ST().dt,SNP=()=>DT()?"Snappy（Online Card）":"Snappy";
+const ST=()=>STORES[$("store").value]||STORES.hwy7,SN=()=>ST().code,PD=()=>!!ST().panda,DT=()=>!!ST().dt,SNP=()=>"Snappy";
 let L="zh";try{L=localStorage.getItem("mh7_lang")||"zh"}catch(e){}
 const num=id=>{const v=$(id).value.replace(/[,\s$]/g,"");if(v==="")return null;const n=parseFloat(v);return isFinite(n)?n:null};
 const r2=n=>Math.round(n*100)/100;
@@ -249,7 +249,7 @@ const cell=s=>s===""?'<td class="e"></td>':`<td>${s}</td>`;
 const row=(k,v,cl)=>`<tr${cl?` class="${cl}"`:""}><th>${k}</th>${cell(typeof v==="string"?v:f(v))}</tr>`;
 function render(){
  const t=T[L],c=calc();
- $("hdDate").textContent=dateLabel();$("hdName").textContent=SN();document.querySelectorAll(".dtonly").forEach(e=>e.hidden=!DT());document.querySelectorAll(".ndt").forEach(e=>e.hidden=DT());document.querySelectorAll(".snpL").forEach(e=>e.textContent=SNP());$("snpBox").style.gridColumn=DT()?"1 / -1":"";
+ $("hdDate").textContent=dateLabel();$("hdName").textContent=SN();document.querySelectorAll(".dtonly").forEach(e=>e.hidden=!DT());document.querySelectorAll(".ndt").forEach(e=>e.hidden=DT());document.querySelectorAll(".snpL").forEach(e=>e.textContent=SNP());
  $("tl").innerHTML=row(t.store,c.store)+row(t.cexp,c.exp)+row(t.cbase,c.cbase)+row(t.ctips,c.ctips||null)+row(t.cashtip,c.cashtip)+row(t.alltip,c.alltip||null)+row(t.net,c.net,"hi");
  $("td").innerHTML=[["Uber","u"],[t.ft,"f"],...(PD()?[["Panda","p"]]:[]),[c.dt?"Snappy *":"Snappy","s"],...(c.dt?[["Snaplii *","l"]]:[])].map(([n,k])=>`<tr><th>${n}</th>${cell(f(c.P[k]))}${cell(c.dt&&(k==="s"||k==="l")?"":f(c.N[k]))}</tr>`).join("")+`<tr class="sum"><th>${t.sum}</th>${cell(f(c.pSum||null))}${cell(f(c.nSum))}</tr>`;
  $("tr").innerHTML=row(t.xin,c.xin)+row(t.shi,c.shi)+row(t.diff,c.diff==null?"":sg(c.diff));
