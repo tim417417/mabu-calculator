@@ -65,7 +65,7 @@ select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;min-h
     <label><b>Total Sales</b><input id="pos_total" inputmode="decimal" placeholder="0.00"></label>
   </div>
   <div class="card">
-    <h2 data-t="s2">2. 外卖</h2>
+    <h2 data-t="s2">2. 其他平台</h2>
     <p class="hint" data-t="h2">P = POS 上的金额；N = 平台实收，没有可以空着</p>
     <div class="grid">
       <label><b>Uber P</b><input id="uber_p" inputmode="decimal" placeholder="0.00"></label>
@@ -78,12 +78,12 @@ select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;min-h
       <label class="ndt"><b>Snappy N</b><input id="snp_n" inputmode="decimal"></label>
       <label class="dtonly"><b>Snap P</b><input id="sl_p" inputmode="decimal" placeholder="0.00"></label>
     </div>
-    <p class="hint dtonly" data-t="hsnp" style="margin:10px 0 0">Downtown 的 Online Cards 和 Snap：算进店营业额和卡 Base，不算外卖</p>
-    <div class="outs"><div><span data-t="dtotP">外卖 Total P</span><b id="o_dp">—</b></div><div><span data-t="dtotN">外卖 Total N</span><b id="o_dn">—</b></div></div>
+    <p class="hint dtonly" data-t="hsnp" style="margin:10px 0 0">Downtown 的 Online Cards 和 Snap：算进店营业额和卡 Base，不算其他平台</p>
+    <div class="outs"><div><span data-t="dtotP">其他平台 Total P</span><b id="o_dp">—</b></div><div><span data-t="dtotN">其他平台 Total N</span><b id="o_dn">—</b></div></div>
   </div>
   <div class="card auto">
     <h2 data-t="s3">3. 店营业额（自动）</h2>
-    <p class="hint" data-t="h3">= 店的总营业额 − 外卖 Total P</p>
+    <p class="hint" data-t="h3">= 店的总营业额 − 其他平台 Total P</p>
     <div class="outs one"><div><span data-t="store">店营业额</span><b id="o_store">—</b></div></div>
   </div>
   <div class="card">
@@ -162,7 +162,7 @@ select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;min-h
     <div class="hd"><span id="hdName">mabu_hwy7</span><span id="hdDate">—</span></div>
     <div class="cap" data-t="capA">店内</div>
     <table><tbody id="tl"></tbody></table>
-    <div class="cap" data-t="plat">外卖平台</div>
+    <div class="cap" data-t="plat">其他平台</div>
     <table class="dt"><colgroup><col class="c1"><col><col></colgroup><thead><tr><th></th><th>P</th><th>N</th></tr></thead><tbody id="td"></tbody></table>
     <div class="cap dtonly" data-t="snote" style="font-weight:400;border-top:1px solid var(--line)">* Online Cards、Snap 已算进店营业额和卡 Base</div>
     <div class="cap" data-t="capC">现金核对</div>
@@ -180,13 +180,13 @@ select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;min-h
 <script>
 {
 const T={
- zh:{title:"麻布日结计算器",store_l:"店",sub:"按收据和 POS 填数，结果自动算",clear:"清空",s0:"日期",date:"日结日期",s1:"1. 店的总营业额",h1:"POS Daily Close 小票上的 Total Sales",s2:"2. 外卖",h2:"P = POS 上的金额；N = 平台实收，没有可以空着",ftp:"饭团 P",ftn:"饭团 N",dtotP:"外卖 Total P",dtotN:"外卖 Total N",s3:"3. 店营业额（自动）",h3:"= 店的总营业额 − 外卖 Total P",s4:"4. 刷卡机",h4:"总额 = 机器小票的总数（含小费）；没有小费就空着",cc:"POS 的 Credit card（核对用）",s5:"5. 现金支出",h5:"一张单填一格，不用的格子空着",s6:"6. 现金和小费",h6:"信封现金 = 店营业额 − 卡 Base − 现金支出（自动算）",cards:"刷卡机",hsnp:"Downtown 的 Online Cards 和 Snap：算进店营业额和卡 Base，不算外卖",h4d:"Clover「Sales by Employees」小票：Sales 1 = Employee 的 Net Sales，Sales 2 = No Employee 的 Net Sales，Tips = Employee 的 Tips。AlphaPay 小票不用填（已包含在 Clover 里）",d1:"刷卡机 1（Clover Mabu Downtown）",d2:"刷卡机 2（Clover Mabu Generation）",snote:"* Online Cards、Snap 已算进店营业额和卡 Base",m1:"刷卡机 1（Batch Totals）",m2:"刷卡机 2（Summary Report）",tot:"总额 Net",tips:"小费 Tips",exp:"现金支出合计",tipbox:"小费箱现金",counted:"实际现金",plat:"外卖平台",capA:"店内",capC:"现金核对",capD:"汇总",mkimg:"生成图片",
+ zh:{title:"麻布日结计算器",store_l:"店",sub:"按收据和 POS 填数，结果自动算",clear:"清空",s0:"日期",date:"日结日期",s1:"1. 店的总营业额",h1:"POS Daily Close 小票上的 Total Sales",s2:"2. 其他平台",h2:"P = POS 上的金额；N = 平台实收，没有可以空着",ftp:"饭团 P",ftn:"饭团 N",dtotP:"其他平台 Total P",dtotN:"其他平台 Total N",s3:"3. 店营业额（自动）",h3:"= 店的总营业额 − 其他平台 Total P",s4:"4. 刷卡机",h4:"总额 = 机器小票的总数（含小费）；没有小费就空着",cc:"POS 的 Credit card（核对用）",s5:"5. 现金支出",h5:"一张单填一格，不用的格子空着",s6:"6. 现金和小费",h6:"信封现金 = 店营业额 − 卡 Base − 现金支出（自动算）",cards:"刷卡机",hsnp:"Downtown 的 Online Cards 和 Snap：算进店营业额和卡 Base，不算其他平台",h4d:"Clover「Sales by Employees」小票：Sales 1 = Employee 的 Net Sales，Sales 2 = No Employee 的 Net Sales，Tips = Employee 的 Tips。AlphaPay 小票不用填（已包含在 Clover 里）",d1:"刷卡机 1（Clover Mabu Downtown）",d2:"刷卡机 2（Clover Mabu Generation）",snote:"* Online Cards、Snap 已算进店营业额和卡 Base",m1:"刷卡机 1（Batch Totals）",m2:"刷卡机 2（Summary Report）",tot:"总额 Net",tips:"小费 Tips",exp:"现金支出合计",tipbox:"小费箱现金",counted:"实际现金",plat:"其他平台",capA:"店内",capC:"现金核对",capD:"汇总",mkimg:"生成图片",
   store:"店营业额",cexp:"现金支出",cbase:"卡 Base",ctips:"卡 Tips",cashtip:"现金小费",alltip:"总小费",net:"Net Cash",xin:"信封现金（应有）",shi:"实际现金",diff:"多 / 少",gross:"总营业额",real:"实际营业额",ft:"饭团",sum:"合计",
   wd:["星期日","星期一","星期二","星期三","星期四","星期五","星期六"],
   ccBad:d=>`POS Credit card 和刷卡机差 ${d}，超过 $5，请再核对小票`,ccOk:d=>`POS Credit card 和刷卡机对得上（差 ${d}）`,
   cashBad:d=>`现金差 ${d}，超过 $5，请重点一次`,cashOk:d=>`现金差 ${d}，已计入现金小费`,need:"还没填：",lang:"English",
   saved:"图片已保存。",noDl:"这里不能直接下载，请长按下面的图片保存，或者截屏。",shotHint:"图片在下面，也可以截屏。",fail:"保存没有成功，请截屏下面的图片。"},
- en:{title:"Mabu Daily Close Calculator",store_l:"Store",sub:"Enter receipts and POS figures; results update instantly",clear:"Clear",s0:"Date",date:"Business date",s1:"1. Total store sales",h1:"Total Sales on the POS Daily Close slip",s2:"2. Delivery",h2:"P = amount on POS; N = platform payout, leave blank if unknown",ftp:"Fantuan P",ftn:"Fantuan N",dtotP:"Delivery total P",dtotN:"Delivery total N",s3:"3. In-store sales (auto)",h3:"= Total store sales − delivery total P",s4:"4. Card terminals",h4:"Total = terminal slip total (incl. tips); leave tips blank if none",cc:"POS Credit card (for checking)",s5:"5. Cash spending",h5:"One receipt per box; leave unused boxes empty",s6:"6. Cash and tips",h6:"Envelope cash = in-store sales − card base − cash spending (auto)",cards:"Card terminals",hsnp:"Downtown Online Cards and Snap: counted in in-store sales and card base, not delivery",h4d:"Clover \"Sales by Employees\" slip: Sales 1 = Employee Net Sales, Sales 2 = No Employee Net Sales, Tips = Employee Tips. Skip the AlphaPay slips (already inside Clover)",d1:"Terminal 1 (Clover Mabu Downtown)",d2:"Terminal 2 (Clover Mabu Generation)",snote:"* Online Cards and Snap are already in in-store sales and card base",m1:"Terminal 1 (Batch Totals)",m2:"Terminal 2 (Summary Report)",tot:"Total (Net)",tips:"Tips",exp:"Cash spending total",tipbox:"Tip jar cash",counted:"Actual cash",plat:"Delivery",capA:"In store",capC:"Cash check",capD:"Totals",mkimg:"Make picture",
+ en:{title:"Mabu Daily Close Calculator",store_l:"Store",sub:"Enter receipts and POS figures; results update instantly",clear:"Clear",s0:"Date",date:"Business date",s1:"1. Total store sales",h1:"Total Sales on the POS Daily Close slip",s2:"2. Other platforms",h2:"P = amount on POS; N = platform payout, leave blank if unknown",ftp:"Fantuan P",ftn:"Fantuan N",dtotP:"Other platforms total P",dtotN:"Other platforms total N",s3:"3. In-store sales (auto)",h3:"= Total store sales − other platforms total P",s4:"4. Card terminals",h4:"Total = terminal slip total (incl. tips); leave tips blank if none",cc:"POS Credit card (for checking)",s5:"5. Cash spending",h5:"One receipt per box; leave unused boxes empty",s6:"6. Cash and tips",h6:"Envelope cash = in-store sales − card base − cash spending (auto)",cards:"Card terminals",hsnp:"Downtown Online Cards and Snap: counted in in-store sales and card base, not other platforms",h4d:"Clover \"Sales by Employees\" slip: Sales 1 = Employee Net Sales, Sales 2 = No Employee Net Sales, Tips = Employee Tips. Skip the AlphaPay slips (already inside Clover)",d1:"Terminal 1 (Clover Mabu Downtown)",d2:"Terminal 2 (Clover Mabu Generation)",snote:"* Online Cards and Snap are already in in-store sales and card base",m1:"Terminal 1 (Batch Totals)",m2:"Terminal 2 (Summary Report)",tot:"Total (Net)",tips:"Tips",exp:"Cash spending total",tipbox:"Tip jar cash",counted:"Actual cash",plat:"Other platforms",capA:"In store",capC:"Cash check",capD:"Totals",mkimg:"Make picture",
   store:"In-store sales",cexp:"Cash spending",cbase:"Card base",ctips:"Card tips",cashtip:"Cash tips",alltip:"Total tips",net:"Net Cash",xin:"Envelope cash (expected)",shi:"Actual cash",diff:"Over / short",gross:"Total sales",real:"Actual sales",ft:"Fantuan",sum:"Total",
   wd:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
   ccBad:d=>`POS Credit card and terminals differ by ${d}, over $5. Please recheck the slips`,ccOk:d=>`POS Credit card matches the terminals (difference ${d})`,
