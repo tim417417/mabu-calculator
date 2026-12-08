@@ -45,7 +45,7 @@ h1{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0}
 @media(max-width:480px){.grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
 label{display:block;font-size:14px;color:var(--mute)}
 label b{color:var(--ink);font-weight:700}
-label[hidden]{display:none}
+[hidden]{display:none!important}
 input{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
 input[type=date]{text-align:left}
 select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
@@ -72,11 +72,12 @@ select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;min-h
       <label><b>Uber N</b><input id="uber_n" inputmode="decimal"></label>
       <label><b data-t="ftp">饭团 P</b><input id="ft_p" inputmode="decimal" placeholder="0.00"></label>
       <label><b data-t="ftn">饭团 N</b><input id="ft_n" inputmode="decimal"></label>
-      <label><b>Snappy P</b><input id="snp_p" inputmode="decimal" placeholder="0.00"></label>
-      <label><b>Snappy N</b><input id="snp_n" inputmode="decimal"></label>
+      <label><b><span class="snpL">Snappy</span> P</b><input id="snp_p" inputmode="decimal" placeholder="0.00"></label>
+      <label class="ndt"><b>Snappy N</b><input id="snp_n" inputmode="decimal"></label>
       <label class="dtonly"><b>Panda P</b><input id="pd_p" inputmode="decimal" placeholder="0.00"></label>
       <label class="dtonly"><b>Panda N</b><input id="pd_n" inputmode="decimal"></label>
     </div>
+    <p class="hint dtonly" data-t="hsnp" style="margin:10px 0 0">Downtown 的 Snappy = POS 的 Online Card：算进店营业额和卡 Base，不算外卖</p>
     <div class="outs"><div><span data-t="dtotP">外卖 Total P</span><b id="o_dp">—</b></div><div><span data-t="dtotN">外卖 Total N</span><b id="o_dn">—</b></div></div>
   </div>
   <div class="card auto">
@@ -86,8 +87,19 @@ select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;min-h
   </div>
   <div class="card">
     <h2 data-t="s4">4. 刷卡机</h2>
-    <p class="hint" data-t="h4">总额 = 机器小票的总数（含小费）；没有小费就空着</p>
-    <div class="grid">
+    <p class="hint ndt" data-t="h4">总额 = 机器小票的总数（含小费）；没有小费就空着</p>
+    <p class="hint dtonly" data-t="h4d">Clover「Sales by Employees」小票：Sales 1 = Employee 的 Net Sales，Sales 2 = No Employee 的 Net Sales，Tips = Employee 的 Tips。AlphaPay 小票不用填（已包含在 Clover 里）</p>
+    <div class="grid three dtonly">
+      <div class="rowh" data-t="d1">刷卡机 1（Clover Mabu Downtown）</div>
+      <label><b>Sales 1</b><input id="d1_s1" inputmode="decimal" placeholder="0.00"></label>
+      <label><b>Sales 2</b><input id="d1_s2" inputmode="decimal" placeholder="0.00"></label>
+      <label><b>Tips</b><input id="d1_tips" inputmode="decimal" placeholder="0.00"></label>
+      <div class="rowh" data-t="d2">刷卡机 2（Clover Mabu Generation）</div>
+      <label><b>Sales 1</b><input id="d2_s1" inputmode="decimal" placeholder="0.00"></label>
+      <label><b>Sales 2</b><input id="d2_s2" inputmode="decimal" placeholder="0.00"></label>
+      <label><b>Tips</b><input id="d2_tips" inputmode="decimal" placeholder="0.00"></label>
+    </div>
+    <div class="grid ndt">
       <div class="rowh" data-t="m1">刷卡机 1（Batch Totals）</div>
       <label><b data-t="tot">总额 Net</b><input id="m1_total" inputmode="decimal" placeholder="0.00"></label>
       <label><b data-t="tips">小费 Tips</b><input id="m1_tips" inputmode="decimal" placeholder="0.00"></label>
@@ -151,6 +163,7 @@ select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;min-h
     <table><tbody id="tl"></tbody></table>
     <div class="cap" data-t="plat">外卖平台</div>
     <table class="dt"><colgroup><col class="c1"><col><col></colgroup><thead><tr><th></th><th>P</th><th>N</th></tr></thead><tbody id="td"></tbody></table>
+    <div class="cap dtonly" data-t="snote" style="font-weight:400;border-top:1px solid var(--line)">* Snappy = Online Card，已算进店营业额和卡 Base</div>
     <div class="cap" data-t="capC">现金核对</div>
     <table><tbody id="tr"></tbody></table>
     <div class="cap" data-t="capD">汇总</div>
@@ -166,23 +179,23 @@ select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;min-h
 <script>
 {
 const T={
- zh:{title:"麻布日结计算器",store_l:"店",sub:"按收据和 POS 填数，结果自动算",clear:"清空",s0:"日期",date:"日结日期",s1:"1. 店的总营业额",h1:"POS Daily Close 小票上的 Total Sales",s2:"2. 外卖",h2:"P = POS 上的金额；N = 平台实收，没有可以空着",ftp:"饭团 P",ftn:"饭团 N",dtotP:"外卖 Total P",dtotN:"外卖 Total N",s3:"3. 店营业额（自动）",h3:"= 店的总营业额 − 外卖 Total P",s4:"4. 刷卡机",h4:"总额 = 机器小票的总数（含小费）；没有小费就空着",cc:"POS 的 Credit card（核对用）",s5:"5. 现金支出",h5:"一张单填一格，不用的格子空着",s6:"6. 现金和小费",h6:"信封现金 = 店营业额 − 卡 Base − 现金支出（自动算）",cards:"刷卡机",m1:"刷卡机 1（Batch Totals）",m2:"刷卡机 2（Summary Report）",tot:"总额 Net",tips:"小费 Tips",exp:"现金支出合计",tipbox:"小费箱现金",counted:"实际现金",plat:"外卖平台",capA:"店内",capC:"现金核对",capD:"汇总",mkimg:"生成图片",
+ zh:{title:"麻布日结计算器",store_l:"店",sub:"按收据和 POS 填数，结果自动算",clear:"清空",s0:"日期",date:"日结日期",s1:"1. 店的总营业额",h1:"POS Daily Close 小票上的 Total Sales",s2:"2. 外卖",h2:"P = POS 上的金额；N = 平台实收，没有可以空着",ftp:"饭团 P",ftn:"饭团 N",dtotP:"外卖 Total P",dtotN:"外卖 Total N",s3:"3. 店营业额（自动）",h3:"= 店的总营业额 − 外卖 Total P",s4:"4. 刷卡机",h4:"总额 = 机器小票的总数（含小费）；没有小费就空着",cc:"POS 的 Credit card（核对用）",s5:"5. 现金支出",h5:"一张单填一格，不用的格子空着",s6:"6. 现金和小费",h6:"信封现金 = 店营业额 − 卡 Base − 现金支出（自动算）",cards:"刷卡机",hsnp:"Downtown 的 Snappy = POS 的 Online Card：算进店营业额和卡 Base，不算外卖",h4d:"Clover「Sales by Employees」小票：Sales 1 = Employee 的 Net Sales，Sales 2 = No Employee 的 Net Sales，Tips = Employee 的 Tips。AlphaPay 小票不用填（已包含在 Clover 里）",d1:"刷卡机 1（Clover Mabu Downtown）",d2:"刷卡机 2（Clover Mabu Generation）",snote:"* Snappy = Online Card，已算进店营业额和卡 Base",m1:"刷卡机 1（Batch Totals）",m2:"刷卡机 2（Summary Report）",tot:"总额 Net",tips:"小费 Tips",exp:"现金支出合计",tipbox:"小费箱现金",counted:"实际现金",plat:"外卖平台",capA:"店内",capC:"现金核对",capD:"汇总",mkimg:"生成图片",
   store:"店营业额",cexp:"现金支出",cbase:"卡 Base",ctips:"卡 Tips",cashtip:"现金小费",alltip:"总小费",net:"Net Cash",xin:"信封现金（应有）",shi:"实际现金",diff:"多 / 少",gross:"总营业额",real:"实际营业额",ft:"饭团",sum:"合计",
   wd:["星期日","星期一","星期二","星期三","星期四","星期五","星期六"],
   ccBad:d=>`POS Credit card 和刷卡机差 ${d}，超过 $5，请再核对小票`,ccOk:d=>`POS Credit card 和刷卡机对得上（差 ${d}）`,
   cashBad:d=>`现金差 ${d}，超过 $5，请重点一次`,cashOk:d=>`现金差 ${d}，已计入现金小费`,need:"还没填：",lang:"English",
   saved:"图片已保存。",noDl:"这里不能直接下载，请长按下面的图片保存，或者截屏。",shotHint:"图片在下面，也可以截屏。",fail:"保存没有成功，请截屏下面的图片。"},
- en:{title:"Mabu Daily Close Calculator",store_l:"Store",sub:"Enter receipts and POS figures; results update instantly",clear:"Clear",s0:"Date",date:"Business date",s1:"1. Total store sales",h1:"Total Sales on the POS Daily Close slip",s2:"2. Delivery",h2:"P = amount on POS; N = platform payout, leave blank if unknown",ftp:"Fantuan P",ftn:"Fantuan N",dtotP:"Delivery total P",dtotN:"Delivery total N",s3:"3. In-store sales (auto)",h3:"= Total store sales − delivery total P",s4:"4. Card terminals",h4:"Total = terminal slip total (incl. tips); leave tips blank if none",cc:"POS Credit card (for checking)",s5:"5. Cash spending",h5:"One receipt per box; leave unused boxes empty",s6:"6. Cash and tips",h6:"Envelope cash = in-store sales − card base − cash spending (auto)",cards:"Card terminals",m1:"Terminal 1 (Batch Totals)",m2:"Terminal 2 (Summary Report)",tot:"Total (Net)",tips:"Tips",exp:"Cash spending total",tipbox:"Tip jar cash",counted:"Actual cash",plat:"Delivery",capA:"In store",capC:"Cash check",capD:"Totals",mkimg:"Make picture",
+ en:{title:"Mabu Daily Close Calculator",store_l:"Store",sub:"Enter receipts and POS figures; results update instantly",clear:"Clear",s0:"Date",date:"Business date",s1:"1. Total store sales",h1:"Total Sales on the POS Daily Close slip",s2:"2. Delivery",h2:"P = amount on POS; N = platform payout, leave blank if unknown",ftp:"Fantuan P",ftn:"Fantuan N",dtotP:"Delivery total P",dtotN:"Delivery total N",s3:"3. In-store sales (auto)",h3:"= Total store sales − delivery total P",s4:"4. Card terminals",h4:"Total = terminal slip total (incl. tips); leave tips blank if none",cc:"POS Credit card (for checking)",s5:"5. Cash spending",h5:"One receipt per box; leave unused boxes empty",s6:"6. Cash and tips",h6:"Envelope cash = in-store sales − card base − cash spending (auto)",cards:"Card terminals",hsnp:"Downtown Snappy = POS Online Card: counted in in-store sales and card base, not delivery",h4d:"Clover \"Sales by Employees\" slip: Sales 1 = Employee Net Sales, Sales 2 = No Employee Net Sales, Tips = Employee Tips. Skip the AlphaPay slips (already inside Clover)",d1:"Terminal 1 (Clover Mabu Downtown)",d2:"Terminal 2 (Clover Mabu Generation)",snote:"* Snappy = Online Card, already in in-store sales and card base",m1:"Terminal 1 (Batch Totals)",m2:"Terminal 2 (Summary Report)",tot:"Total (Net)",tips:"Tips",exp:"Cash spending total",tipbox:"Tip jar cash",counted:"Actual cash",plat:"Delivery",capA:"In store",capC:"Cash check",capD:"Totals",mkimg:"Make picture",
   store:"In-store sales",cexp:"Cash spending",cbase:"Card base",ctips:"Card tips",cashtip:"Cash tips",alltip:"Total tips",net:"Net Cash",xin:"Envelope cash (expected)",shi:"Actual cash",diff:"Over / short",gross:"Total sales",real:"Actual sales",ft:"Fantuan",sum:"Total",
   wd:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
   ccBad:d=>`POS Credit card and terminals differ by ${d}, over $5. Please recheck the slips`,ccOk:d=>`POS Credit card matches the terminals (difference ${d})`,
   cashBad:d=>`Cash is off by ${d}, over $5. Please recount`,cashOk:d=>`Cash difference ${d}, added to cash tips`,need:"Still empty: ",lang:"中文",
   saved:"Picture saved.",noDl:"Downloads aren't available here. Long-press the picture below to save it, or take a screenshot.",shotHint:"The picture is below; a screenshot works too.",fail:"The save didn't go through. Please screenshot the picture below."}
 };
-const IDS=["date","store","pos_total","uber_p","uber_n","ft_p","ft_n","snp_p","snp_n","pd_p","pd_n","m1_total","m1_tips","m2_total","m2_tips",...Array.from({length:15},(_,i)=>"exp"+(i+1)),"tipbox","counted"];
+const IDS=["date","store","pos_total","uber_p","uber_n","ft_p","ft_n","snp_p","snp_n","pd_p","pd_n","m1_total","m1_tips","m2_total","m2_tips","d1_s1","d1_s2","d1_tips","d2_s1","d2_s2","d2_tips",...Array.from({length:15},(_,i)=>"exp"+(i+1)),"tipbox","counted"];
 const $=id=>document.getElementById(id);
-const STORES={dt:{code:"mabu_downtown",panda:true},hwy7:{code:"mabu_hwy7"},miss:{code:"mabu_miss"}};
-const ST=()=>STORES[$("store").value]||STORES.hwy7,SN=()=>ST().code,PD=()=>!!ST().panda;
+const STORES={dt:{code:"mabu_downtown",panda:true,dt:true},hwy7:{code:"mabu_hwy7"},miss:{code:"mabu_miss"}};
+const ST=()=>STORES[$("store").value]||STORES.hwy7,SN=()=>ST().code,PD=()=>!!ST().panda,DT=()=>!!ST().dt,SNP=()=>DT()?"Snappy（Online Card）":"Snappy";
 let L="zh";try{L=localStorage.getItem("mh7_lang")||"zh"}catch(e){}
 const num=id=>{const v=$(id).value.replace(/[,\s$]/g,"");if(v==="")return null;const n=parseFloat(v);return isFinite(n)?n:null};
 const r2=n=>Math.round(n*100)/100;
@@ -196,12 +209,19 @@ function calc(){
  const t=T[L],c={};
  const pd=PD(),P={u:num("uber_p"),f:num("ft_p"),s:num("snp_p"),p:pd?num("pd_p"):null},N={u:num("uber_n"),f:num("ft_n"),s:num("snp_n"),p:pd?num("pd_n"):null};
  c.P=P;c.N=N;
- c.pSum=z(P.u)+z(P.f)+z(P.s)+z(P.p);
+ const dt=DT();c.dt=dt;
+ c.pSum=z(P.u)+z(P.f)+(dt?0:z(P.s))+z(P.p);
  const tot=num("pos_total");
  c.store=tot==null?null:tot-c.pSum;
- const m1=num("m1_total"),m2=num("m2_total"),t1=num("m1_tips"),t2=num("m2_tips");
- c.ctips=z(t1)+z(t2);
- c.cbase=(m1==null&&m2==null)?null:z(m1)-z(t1)+z(m2)-z(t2);
+ if(dt){
+  const v=["d1_s1","d1_s2","d2_s1","d2_s2"].map(num);
+  c.ctips=z(num("d1_tips"))+z(num("d2_tips"));
+  c.cbase=v.every(x=>x==null)?null:v.reduce((a,b)=>a+z(b),0)+z(P.s);
+ }else{
+  const m1=num("m1_total"),m2=num("m2_total"),t1=num("m1_tips"),t2=num("m2_tips");
+  c.ctips=z(t1)+z(t2);
+  c.cbase=(m1==null&&m2==null)?null:z(m1)-z(t1)+z(m2)-z(t2);
+ }
  const ev=Array.from({length:15},(_,i)=>num("exp"+(i+1))).filter(v=>v!=null);
  c.exp=ev.length?ev.reduce((a,b)=>a+b,0):null;
  c.xin=(c.store==null||c.cbase==null)?null:c.store-c.cbase-z(c.exp);
@@ -212,9 +232,10 @@ function calc(){
  c.alltip=c.ctips+z(c.cashtip);
  c.net=(c.store==null||c.cbase==null)?null:c.store-z(c.exp)-c.cbase+z(c.cashtip);
  c.gross=c.store==null?null:c.store+c.pSum;
- const nOk=["u","f","s","p"].every(k=>P[k]==null||P[k]===0||N[k]!=null);
- const anyN=N.u!=null||N.f!=null||N.s!=null||N.p!=null;
- c.nSum=(nOk&&anyN)?z(N.u)+z(N.f)+z(N.s)+z(N.p):null;
+ const nk=dt?["u","f","p"]:["u","f","s","p"];
+ const nOk=nk.every(k=>P[k]==null||P[k]===0||N[k]!=null);
+ const anyN=nk.some(k=>N[k]!=null);
+ c.nSum=(nOk&&anyN)?nk.reduce((a,k)=>a+z(N[k]),0):null;
  c.real=(c.store==null||c.nSum==null)?null:c.store+c.nSum;
  // flags
  c.flags=[];
@@ -227,9 +248,9 @@ const cell=s=>s===""?'<td class="e"></td>':`<td>${s}</td>`;
 const row=(k,v,cl)=>`<tr${cl?` class="${cl}"`:""}><th>${k}</th>${cell(typeof v==="string"?v:f(v))}</tr>`;
 function render(){
  const t=T[L],c=calc();
- $("hdDate").textContent=dateLabel();$("hdName").textContent=SN();document.querySelectorAll(".dtonly").forEach(e=>e.hidden=!PD());
+ $("hdDate").textContent=dateLabel();$("hdName").textContent=SN();document.querySelectorAll(".dtonly").forEach(e=>e.hidden=!DT());document.querySelectorAll(".ndt").forEach(e=>e.hidden=DT());document.querySelectorAll(".snpL").forEach(e=>e.textContent=SNP());
  $("tl").innerHTML=row(t.store,c.store)+row(t.cexp,c.exp)+row(t.cbase,c.cbase)+row(t.ctips,c.ctips||null)+row(t.cashtip,c.cashtip)+row(t.alltip,c.alltip||null)+row(t.net,c.net,"hi");
- $("td").innerHTML=[["Uber","u"],[t.ft,"f"],["Snappy","s"],...(PD()?[["Panda","p"]]:[])].map(([n,k])=>`<tr><th>${n}</th>${cell(f(c.P[k]))}${cell(f(c.N[k]))}</tr>`).join("")+`<tr class="sum"><th>${t.sum}</th>${cell(f(c.pSum||null))}${cell(f(c.nSum))}</tr>`;
+ $("td").innerHTML=[["Uber","u"],[t.ft,"f"],...(PD()?[["Panda","p"]]:[]),[c.dt?"Snappy *":"Snappy","s"]].map(([n,k])=>`<tr><th>${n}</th>${cell(f(c.P[k]))}${cell(c.dt&&k==="s"?"":f(c.N[k]))}</tr>`).join("")+`<tr class="sum"><th>${t.sum}</th>${cell(f(c.pSum||null))}${cell(f(c.nSum))}</tr>`;
  $("tr").innerHTML=row(t.xin,c.xin)+row(t.shi,c.shi)+row(t.diff,c.diff==null?"":sg(c.diff));
  $("tt").innerHTML=row(t.gross,c.gross,"big")+row(t.real,c.real,"big");
  const o=(id,v)=>$(id).textContent=v==null||v===""?"—":v;
@@ -248,7 +269,7 @@ function load(){try{const o=JSON.parse(localStorage.getItem("mh7_draft")||"{}");
 
 // picture
 function draw(c){
- const t=T[L],W=1500,H=1080,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+ const t=T[L],W=1500,H=1120,cv=document.createElement("canvas");cv.width=W;cv.height=H;
  const x=cv.getContext("2d"),F='"Noto Sans SC",sans-serif',BLK="#000",RED="#c8201e",GRY="#6e6e6e",HD="#ebf0f8";
  x.fillStyle="#fff";x.fillRect(0,0,W,H);x.lineWidth=2;
  const box=(a,b,w,h,fl)=>{if(fl){x.fillStyle=fl;x.fillRect(a,b,w,h)}x.strokeStyle=BLK;x.strokeRect(a,b,w,h)};
@@ -258,13 +279,13 @@ function draw(c){
  left.forEach(([k,v],i)=>{const y=110+i*100;box(40,y,290,100,HD);box(330,y,430,100);tx(k,60,y+50,30,1);tx(f(v),735,y+50,30,k===t.net,RED,"right")});
  const dh=[t.plat,"P","N"],dc=[760,1070,1265,1460];
  dh.forEach((h,i)=>{box(dc[i],110,dc[i+1]-dc[i],60,HD);tx(h,(dc[i]+dc[i+1])/2,140,30,1,BLK,"center")});
- const dr=[["Uber",c.P.u,c.N.u],[t.ft,c.P.f,c.N.f],["Snappy",c.P.s,c.N.s],...(PD()?[["Panda",c.P.p,c.N.p]]:[]),[t.sum,c.pSum||null,c.nSum]];const RH=240/dr.length,last=dr.length-1;
+ const dr=[["Uber",c.P.u,c.N.u],[t.ft,c.P.f,c.N.f],...(PD()?[["Panda",c.P.p,c.N.p]]:[]),[c.dt?"Snappy *":"Snappy",c.P.s,c.dt?null:c.N.s],[t.sum,c.pSum||null,c.nSum]];const RH=240/dr.length,last=dr.length-1;
  dr.forEach((r,j)=>{const y=170+j*RH;r.forEach((v,i)=>{box(dc[i],y,dc[i+1]-dc[i],RH,i?null:HD);if(i)tx(f(v),dc[i+1]-20,y+RH/2,RH<60?28:30,j===last,RED,"right");else tx(v,dc[i]+20,y+RH/2,RH<60?28:30,1)})});
  const rr=[[t.xin,f(c.xin)],[t.shi,f(c.shi)],[t.diff,c.diff==null?"":sg(c.diff)],[t.gross,f(c.gross)],[t.real,f(c.real)]];
  rr.forEach(([k,v],i)=>{const y=410+i*80;box(760,y,310,80,HD);box(1070,y,390,80);tx(k,780,y+40,28,1);tx(v,1435,y+40,30,i>2,RED,"right")});
- const fl=["Net Cash = "+t.store+" − "+t.cexp+" − "+t.cbase+" + "+t.cashtip,t.cashtip+" = "+t.tipbox+" + "+t.diff,t.gross+" = "+t.store+" + P； "+t.real+" = "+t.store+" + N"];
+ const fl=["Net Cash = "+t.store+" − "+t.cexp+" − "+t.cbase+" + "+t.cashtip,t.cashtip+" = "+t.tipbox+" + "+t.diff,t.gross+" = "+t.store+" + P； "+t.real+" = "+t.store+" + N"];if(c.dt)fl.push(t.snote);
  fl.forEach((s,i)=>tx(s,40,850+i*36,24,0,GRY));
- c.flags.forEach(([cl,s],i)=>tx(s,40,970+i*34,24,cl==="bad",cl==="bad"?RED:GRY));
+ const fy=850+fl.length*36+14;c.flags.forEach(([cl,s],i)=>tx(s,40,fy+i*34,24,cl==="bad",cl==="bad"?RED:GRY));
  return cv;
 }
 let dl=null;
