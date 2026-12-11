@@ -266,7 +266,7 @@ function applyLang(){
  $("lang").textContent=t.lang;document.title=t.title;render();
 }
 function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);localStorage.setItem("mh7_draft",JSON.stringify(o))}catch(e){}}
-function load(){try{const o=JSON.parse(localStorage.getItem("mh7_draft")||"{}");IDS.forEach(i=>{if(o[i]!=null)$(i).value=o[i]})}catch(e){}if(!$("date").value)$("date").value=today()}
+function load(){try{const o=JSON.parse(localStorage.getItem("mh7_draft")||"{}");IDS.forEach(i=>{if(o[i]!=null)$(i).value=o[i]})}catch(e){}$("date").value=""}
 
 // picture
 function draw(c){
@@ -321,6 +321,8 @@ function summaryHtml(c){
 }
 $("img").addEventListener("click",async()=>{
  const c=render(),msg=$("msg"),btn=$("img");
+ if(!$("date").value){msg.textContent=L=="en"?"Please pick the date first, then make the picture.":"请先选好日期，再生成图片。";msg.style.color="#c8102e";$("date").focus();try{$("date").scrollIntoView({block:"center"})}catch(e){}return}
+ msg.style.color="";
  try{await document.fonts.load('700 30px "Noto Sans SC"')}catch(e){}
  const cv=draw(c),shot=$("shot"),jpg=cv.toDataURL("image/jpeg",0.92);
  shot.src=jpg;shot.style.display="block";
@@ -340,7 +342,7 @@ $("f").addEventListener("change",()=>{render();save()});
 $("f").addEventListener("input",()=>{render();save()});
 $("f").addEventListener("submit",e=>e.preventDefault());
 $("lang").addEventListener("click",()=>{L=L==="zh"?"en":"zh";try{localStorage.setItem("mh7_lang",L)}catch(e){}applyLang()});
-$("clear").addEventListener("click",()=>{const sv=$("store").value;IDS.forEach(i=>$(i).value="");$("store").value=sv;$("date").value=today();$("shot").style.display="none";$("msg").textContent="";save();render()});
+$("clear").addEventListener("click",()=>{const sv=$("store").value;IDS.forEach(i=>$(i).value="");$("store").value=sv;$("date").value="";$("shot").style.display="none";$("msg").textContent="";save();render()});
 $("expg").innerHTML=Array.from({length:15},(_,i)=>`<input id="exp${i+1}" inputmode="decimal" aria-label="${i+1}" placeholder="#${i+1}">`).join("");
 load();applyLang();
 }
