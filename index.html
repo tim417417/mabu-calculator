@@ -308,6 +308,37 @@ function summaryText(c){
   t.plat+" P: "+f(c.pSum||null),t.plat+" N: "+f(c.nSum)].join("\n");
 }
 
+
+// what staff typed, exactly as entered
+function inputRows(){
+ const dt=DT(),raw=id=>{const e=$(id);return e?e.value.trim():""};
+ const S=[];
+ S.push(["基本",[["日期","date"],["店",null,$("store").selectedOptions[0]?.textContent||""]]]);
+ S.push(["1. 店的总营业额",[["Total Sales","pos_total"]]]);
+ const p=[["Uber P","uber_p"],["Uber N","uber_n"],["饭团 P","ft_p"],["饭团 N","ft_n"]];
+ if(dt)p.push(["Panda P","pd_p"],["Panda N","pd_n"],["Online Cards P","snp_p"],["Snap P","sl_p"]);
+ else p.push(["Snappy P","snp_p"],["Snappy N","snp_n"]);
+ S.push(["2. 其他平台",p]);
+ S.push(["4. 刷卡机",dt?[["Clover Downtown Sales 1","d1_s1"],["Clover Downtown Sales 2","d1_s2"],["Clover Downtown Tips","d1_tips"],["Clover Generation Sales 1","d2_s1"],["Clover Generation Sales 2","d2_s2"],["Clover Generation Tips","d2_tips"]]
+   :[["刷卡机 1 总额","m1_total"],["刷卡机 1 Tips","m1_tips"],["刷卡机 2 总额","m2_total"],["刷卡机 2 Tips","m2_tips"]]]);
+ const ex=[];for(let i=1;i<=15;i++){if(raw("exp"+i))ex.push(["#"+i,"exp"+i])}
+ S.push(["5. 现金支出",ex.length?ex:[["（没有填）",null,""]]]);
+ S.push(["6. 现金和小费",[["实际现金","counted"],["小费箱现金","tipbox"]]]);
+ return S.map(([cap,rows])=>[cap,rows.map(([k,id,v])=>[k,id?raw(id):v])]);
+}
+function inputsHtml(){
+ const esc=x=>String(x).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+ const th=k=>`<th style="border:1px solid #999;padding:6px 10px;text-align:left;background:#f3f1ec;font-weight:400;width:60%">${esc(k)}</th>`;
+ const td=v=>`<td style="border:1px solid #999;padding:6px 10px;text-align:right;font-family:monospace;color:${v?"#111":"#aaa"}">${v?esc(v):"—"}</td>`;
+ let h=`<div style="font-family:sans-serif;margin-top:28px;padding-top:14px;border-top:3px solid #333"><h3 style="margin:0 0 2px">员工填写的数字</h3><div style="font-size:13px;color:#666">按员工在计算器里输入的原样显示，空白 = 没填</div>`;
+ for(const[cap,rows]of inputRows()){
+  h+=`<div style="font-weight:700;margin:14px 0 4px">${esc(cap)}</div><table style="border-collapse:collapse;font-size:15px;width:420px;table-layout:fixed">`+rows.map(([k,v])=>`<tr>${th(k)}${td(v)}</tr>`).join("")+`</table>`;
+ }
+ return h+"</div>";
+}
+function inputsText(){
+ return "\n\n=== 员工填写的数字 ===\n"+inputRows().map(([cap,rows])=>"["+cap+"]\n"+rows.map(([k,v])=>k+": "+(v||"—")).join("\n")).join("\n");
+}
 function summaryHtml(c){
  const t=T[L];
  const td=v=>`<td style="border:1px solid #999;padding:6px 10px;text-align:right;color:#c8201e">${v}</td>`;
@@ -338,7 +369,7 @@ $("img").addEventListener("click",async()=>{
  try{
   const r=await fetch("https://mabu-email.tim417417.workers.dev/",{method:"POST",headers:{"Content-Type":"application/json"},
    body:JSON.stringify({filename:name,image_base64:jpg.split(",")[1],
-    subject:SN()+" 日结 "+($("date").value||""),text:summaryText(c),html:summaryHtml(c)})});
+    subject:SN()+" 日结 "+($("date").value||""),text:summaryText(c)+inputsText(),html:summaryHtml(c)+inputsHtml()})});
   const d=await r.json().catch(()=>({}));
   msg.textContent=r.ok&&d.ok?T[L].saved+" "+T[L].sent:T[L].sendFail+(d.error?" ("+d.error+")":"");
  }catch(e){msg.textContent=T[L].sendFail}
